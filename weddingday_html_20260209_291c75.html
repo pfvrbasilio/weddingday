@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noivo & Noiva: Aventura de Casamento</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:wght@400;700&display=swap">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            color: #2e7d32;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(46, 125, 50, 0.2);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #c8e6c9;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            color: #388e3c;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #4caf50;
+            margin-bottom: 30px;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            margin: 20px 0;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 600px;
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px solid #c8e6c9;
+        }
+
+        .score-box, .timer-box, .lives-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .score-box h3, .timer-box h3, .lives-box h3 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+            color: #4caf50;
+        }
+
+        .score-value, .timer-value, .lives-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #388e3c;
+        }
+
+        .game-board {
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            background-color: #f1f8e9;
+            border-radius: 15px;
+            border: 5px solid #c8e6c9;
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .character {
+            position: absolute;
+            transition: left 0.2s, top 0.2s;
+            font-size: 60px;
+            z-index: 10;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+            filter: drop-shadow(0 0 8px rgba(56, 142, 60, 0.3));
+        }
+
+        .item {
+            position: absolute;
+            font-size: 40px;
+            z-index: 5;
+            animation: float 3s infinite ease-in-out;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+            filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.5));
+        }
+
+        .ring {
+            filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.7));
+        }
+
+        .cake {
+            filter: drop-shadow(0 0 8px rgba(129, 199, 132, 0.7));
+        }
+
+        .heart {
+            filter: drop-shadow(0 0 8px rgba(244, 67, 54, 0.7));
+        }
+
+        .obstacle {
+            position: absolute;
+            font-size: 40px;
+            z-index: 5;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+            filter: drop-shadow(0 0 6px rgba(93, 58, 110, 0.5));
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .controls-info {
+            font-size: 1rem;
+            color: #4caf50;
+        }
+
+        .control-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 10px;
+            max-width: 200px;
+        }
+
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            background-color: #c8e6c9;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #388e3c;
+        }
+
+        .control-btn:hover {
+            background-color: #81c784;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        #up {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        #left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        #right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        #down {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        #action {
+            grid-column: 1 / span 3;
+            grid-row: 3;
+            width: 100%;
+            border-radius: 30px;
+            background-color: #81c784;
+            color: white;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+        }
+
+        .game-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            z-index: 100;
+            width: 80%;
+            max-width: 500px;
+            display: none;
+            border: 5px solid #c8e6c9;
+        }
+
+        .game-message h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #388e3c;
+            margin-bottom: 20px;
+        }
+
+        .game-message p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #2e7d32;
+        }
+
+        .btn {
+            background-color: #81c784;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            background-color: #66bb6a;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(129, 199, 132, 0.4);
+        }
+
+        .qr-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #qrcode {
+            padding: 10px;
+            background-color: white;
+            border-radius: 10px;
+        }
+
+        .qr-instructions {
+            font-size: 0.9rem;
+            color: #4caf50;
+            max-width: 300px;
+            text-align: center;
+        }
+
+        .instructions {
+            margin-top: 30px;
+            text-align: left;
+            background-color: #f1f8e9;
+            padding: 20px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .instructions h3 {
+            color: #388e3c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+            color: #2e7d32;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-10px) rotate(5deg); }
+            66% { transform: translateY(5px) rotate(-5deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes appear {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .bounce {
+            animation: bounce 1s infinite;
+        }
+
+        .appear {
+            animation: appear 1s forwards;
+        }
+
+        .collect-animation {
+            animation: collect 0.5s forwards;
+        }
+
+        @keyframes collect {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .game-board {
+                height: 300px;
+            }
+            
+            .character {
+                font-size: 50px;
+            }
+            
+            .item, .obstacle {
+                font-size: 30px;
+            }
+            
+            .control-buttons {
+                max-width: 180px;
+            }
+            
+            .control-btn {
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .game-board {
+                height: 250px;
+            }
+            
+            .character {
+                font-size: 40px;
+            }
+            
+            .item, .obstacle {
+                font-size: 25px;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        .decoration {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0.2;
+            z-index: 1;
+            color: #81c784;
+        }
+        
+        .goal-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(129, 199, 132, 0.8);
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #2e7d32;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Noivo & Noiva</h1>
+        <p class="subtitle">Ajude o casal a se encontrar no altar!</p>
+        
+        <div class="game-container">
+            <div class="game-header">
+                <div class="score-box">
+                    <h3>PONTUAÇÃO</h3>
+                    <div class="score-value" id="score">0</div>
+                </div>
+                <div class="timer-box">
+                    <h3>TEMPO</h3>
+                    <div class="timer-value" id="timer">60</div>
+                </div>
+                <div class="lives-box">
+                    <h3>CORAGENS</h3>
+                    <div class="lives-value" id="lives">3</div>
+                </div>
+            </div>
+            
+            <div class="game-board" id="gameBoard">
+                <!-- Personagens e itens serão inseridos via JavaScript -->
+            </div>
+            
+            <div class="controls">
+                <p class="controls-info">Use os botões para mover o Noivo</p>
+                <div class="control-buttons">
+                    <button class="control-btn" id="up">↑</button>
+                    <button class="control-btn" id="left">←</button>
+                    <button class="control-btn" id="down">↓</button>
+                    <button class="control-btn" id="right">→</button>
+                    <button class="control-btn" id="action">AÇÃO</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="qr-section">
+            <div class="qr-container">
+                <div id="qrcode"></div>
+                <p class="qr-instructions">Use este QR code para compartilhar o jogo com os convidados do casamento!</p>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>Como Jogar</h3>
+            <ul>
+                <li><strong>Objetivo:</strong> Ajude o Noivo (🤵) a coletar 100 pontos em itens do casamento para que a Noiva (👰) apareça!</li>
+                <li><strong>Controles:</strong> Use os botões de seta para mover o Noivo. O botão AÇÃO permite ao Noivo pegar itens quando estiver próximo.</li>
+                <li><strong>Itens para coletar:</strong> 
+                    <span style="color:gold;">● Alianças (💍)</span> (10 pontos), 
+                    <span style="color:#81c784;">● Bolo (🍰)</span> (20 pontos), 
+                    <span style="color:#f44336;">● Corações (💖)</span> (5 pontos, recupera 1 coração).
+                </li>
+                <li><strong>Cuidado com os obstáculos!</strong> Se tocar neles, perderá uma "coragem".</li>
+                <li>Colete 100 pontos para fazer a Noiva aparecer e vencer o jogo!</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="game-message" id="startScreen">
+        <h2>Noivo & Noiva</h2>
+        <p>O grande dia chegou! Ajude o Noivo (🤵) a coletar 100 pontos em itens do casamento para que sua amada Noiva (👰) possa aparecer!</p>
+        <p>Use os botões de direção para mover o Noivo e o botão AÇÃO para coletar itens próximos.</p>
+        <button class="btn" id="startBtn">Começar o Casamento!</button>
+    </div>
+    
+    <div class="game-message" id="winScreen">
+        <h2>Parabéns!</h2>
+        <p>Você ajudou o Noivo (🤵) a conseguir todos os itens necessários! A Noiva (👰) finalmente apareceu e o casamento foi um sucesso!</p>
+        <div style="font-size: 80px; margin: 20px 0;">👰🤵</div>
+        <p>Sua pontuação: <span id="finalScore">0</span></p>
+        <button class="btn" id="restartBtn">Jogar Novamente</button>
+    </div>
+    
+    <div class="game-message" id="loseScreen">
+        <h2>Oh não!</h2>
+        <p>O Noivo não conseguiu coletar os itens necessários a tempo. O casamento precisará ser adiado!</p>
+        <p>Sua pontuação: <span id="loseScore">0</span></p>
+        <button class="btn" id="tryAgainBtn">Tentar Novamente</button>
+    </div>
+
+    <!-- Biblioteca para gerar QR Code -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    
+    <script>
+        // Elementos do jogo
+        const gameBoard = document.getElementById('gameBoard');
+        const scoreElement = document.getElementById('score');
+        const timerElement = document.getElementById('timer');
+        const livesElement = document.getElementById('lives');
+        const startScreen = document.getElementById('startScreen');
+        const winScreen = document.getElementById('winScreen');
+        const loseScreen = document.getElementById('loseScreen');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const tryAgainBtn = document.getElementById('tryAgainBtn');
+        const finalScoreElement = document.getElementById('finalScore');
+        const loseScoreElement = document.getElementById('loseScore');
+        
+        // Botões de controle
+        const upBtn = document.getElementById('up');
+        const downBtn = document.getElementById('down');
+        const leftBtn = document.getElementById('left');
+        const rightBtn = document.getElementById('right');
+        const actionBtn = document.getElementById('action');
+        
+        // Variáveis do jogo
+        let score = 0;
+        let timer = 60;
+        let lives = 3;
+        let gameActive = false;
+        let gameInterval;
+        let timerInterval;
+        let noivoElement, noivaElement;
+        let items = [];
+        let obstacles = [];
+        let goalReached = false;
+        
+        // Posições iniciais
+        const noivo = { x: 50, y: 150, width: 60, height: 80 };
+        const noiva = { x: 500, y: 150, width: 60, height: 80 };
+        
+        // Inicialização do jogo
+        function initGame() {
+            // Resetar variáveis
+            score = 0;
+            timer = 60;
+            lives = 3;
+            gameActive = true;
+            goalReached = false;
+            noivo.x = 50;
+            noivo.y = 150;
+            
+            // Atualizar display
+            scoreElement.textContent = score;
+            timerElement.textContent = timer;
+            livesElement.textContent = lives;
+            
+            // Limpar tabuleiro
+            gameBoard.innerHTML = '';
+            items = [];
+            obstacles = [];
+            
+            // Adicionar decorações de fundo
+            addDecorations();
+            
+            // Adicionar indicador de objetivo
+            addGoalIndicator();
+            
+            // Criar personagens
+            createCharacters();
+            
+            // Criar itens
+            createItems();
+            
+            // Criar obstáculos
+            createObstacles();
+            
+            // Iniciar timers
+            startGameTimers();
+            
+            // Esconder telas de mensagem
+            startScreen.style.display = 'none';
+            winScreen.style.display = 'none';
+            loseScreen.style.display = 'none';
+        }
+        
+        function addDecorations() {
+            const decorations = ['💐', '💒', '🥂', '🎉', '🎊', '🎀', '🕯️', '🌿'];
+            for (let i = 0; i < 12; i++) {
+                const decoration = document.createElement('div');
+                decoration.className = 'decoration';
+                decoration.textContent = decorations[Math.floor(Math.random() * decorations.length)];
+                decoration.style.left = `${Math.random() * 100}%`;
+                decoration.style.top = `${Math.random() * 100}%`;
+                decoration.style.fontSize = `${Math.random() * 20 + 15}px`;
+                decoration.style.opacity = Math.random() * 0.15 + 0.05;
+                gameBoard.appendChild(decoration);
+            }
+        }
+        
+        function addGoalIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'goal-indicator';
+            indicator.textContent = 'Objetivo: 100 pontos';
+            indicator.id = 'goalIndicator';
+            gameBoard.appendChild(indicator);
+        }
+        
+        function updateGoalIndicator() {
+            const indicator = document.getElementById('goalIndicator');
+            if (indicator) {
+                indicator.textContent = `Objetivo: ${score}/100 pontos`;
+                
+                // Mudar cor quando estiver perto do objetivo
+                if (score >= 80) {
+                    indicator.style.backgroundColor = 'rgba(255, 193, 7, 0.8)';
+                } else if (score >= 50) {
+                    indicator.style.backgroundColor = 'rgba(129, 199, 132, 0.9)';
+                }
+            }
+        }
+        
+        function createCharacters() {
+            // Criar noivo
+            noivoElement = document.createElement('div');
+            noivoElement.id = 'noivo';
+            noivoElement.className = 'character';
+            noivoElement.textContent = '🤵';
+            noivoElement.style.left = `${noivo.x}px`;
+            noivoElement.style.top = `${noivo.y}px`;
+            noivoElement.style.fontSize = '60px';
+            gameBoard.appendChild(noivoElement);
+            
+            // Criar noiva (inicialmente não visível)
+            noivaElement = document.createElement('div');
+            noivaElement.id = 'noiva';
+            noivaElement.className = 'character';
+            noivaElement.textContent = '👰';
+            noivaElement.style.left = `${noiva.x}px`;
+            noivaElement.style.top = `${noiva.y}px`;
+            noivaElement.style.fontSize = '60px';
+            noivaElement.style.opacity = '0';
+            noivaElement.style.display = 'none';
+            gameBoard.appendChild(noivaElement);
+        }
+        
+        function createItems() {
+            const itemTypes = [
+                { class: 'ring', emoji: '💍', points: 10 },
+                { class: 'cake', emoji: '🍰', points: 20 },
+                { class: 'heart', emoji: '💖', points: 5, givesLife: true }
+            ];
+            
+            // Criar 12 itens aleatórios (para garantir que seja possível alcançar 100 pontos)
+            for (let i = 0; i < 12; i++) {
+                const itemType = itemTypes[Math.floor(Math.random() * itemTypes.length)];
+                const item = document.createElement('div');
+                item.className = `item ${itemType.class}`;
+                item.textContent = itemType.emoji;
+                
+                // Posição aleatória, evitando área do noivo
+                let x, y;
+                do {
+                    x = Math.random() * (gameBoard.clientWidth - 50);
+                    y = Math.random() * (gameBoard.clientHeight - 50);
+                } while (Math.abs(x - noivo.x) < 100 && Math.abs(y - noivo.y) < 100);
+                
+                item.style.left = `${x}px`;
+                item.style.top = `${y}px`;
+                
+                // Armazenar dados do item
+                item.dataset.points = itemType.points;
+                item.dataset.givesLife = itemType.givesLife || false;
+                
+                gameBoard.appendChild(item);
+                items.push(item);
+            }
+        }
+        
+        function createObstacles() {
+            // Criar 5 obstáculos
+            for (let i = 0; i < 5; i++) {
+                const obstacle = document.createElement('div');
+                obstacle.className = 'obstacle';
+                
+                // Emoji aleatório de "problema"
+                const problemEmojis = ['⛈️', '🚗', '😰', '⏰', '🐶', '💼', '😴', '🚧'];
+                obstacle.textContent = problemEmojis[Math.floor(Math.random() * problemEmojis.length)];
+                
+                // Posição aleatória
+                const x = Math.random() * (gameBoard.clientWidth - 50);
+                const y = Math.random() * (gameBoard.clientHeight - 50);
+                obstacle.style.left = `${x}px`;
+                obstacle.style.top = `${y}px`;
+                
+                // Movimento aleatório
+                obstacle.dx = (Math.random() - 0.5) * 3;
+                obstacle.dy = (Math.random() - 0.5) * 3;
+                
+                gameBoard.appendChild(obstacle);
+                obstacles.push(obstacle);
+            }
+        }
+        
+        function startGameTimers() {
+            // Timer do jogo
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!gameActive || goalReached) return;
+                
+                timer--;
+                timerElement.textContent = timer;
+                
+                if (timer <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+            
+            // Loop principal do jogo
+            clearInterval(gameInterval);
+            gameInterval = setInterval(gameLoop, 50);
+        }
+        
+        function gameLoop() {
+            if (!gameActive) return;
+            
+            // Mover obstáculos
+            moveObstacles();
+            
+            // Verificar colisões com obstáculos
+            checkObstacleCollisions();
+        }
+        
+        function moveObstacles() {
+            obstacles.forEach(obstacle => {
+                let x = parseFloat(obstacle.style.left);
+                let y = parseFloat(obstacle.style.top);
+                
+                // Atualizar posição
+                x += parseFloat(obstacle.dx);
+                y += parseFloat(obstacle.dy);
+                
+                // Verificar limites e rebater
+                if (x <= 0 || x >= gameBoard.clientWidth - 50) {
+                    obstacle.dx = -obstacle.dx;
+                    x = x <= 0 ? 0 : gameBoard.clientWidth - 50;
+                }
+                
+                if (y <= 0 || y >= gameBoard.clientHeight - 50) {
+                    obstacle.dy = -obstacle.dy;
+                    y = y <= 0 ? 0 : gameBoard.clientHeight - 50;
+                }
+                
+                obstacle.style.left = `${x}px`;
+                obstacle.style.top = `${y}px`;
+            });
+        }
+        
+        function checkObstacleCollisions() {
+            obstacles.forEach(obstacle => {
+                const obsX = parseFloat(obstacle.style.left);
+                const obsY = parseFloat(obstacle.style.top);
+                
+                // Verificar colisão com noivo (raio de colisão)
+                const distance = Math.sqrt(
+                    Math.pow(noivo.x + noivo.width/2 - (obsX + 25), 2) +
+                    Math.pow(noivo.y + noivo.height/2 - (obsY + 25), 2)
+                );
+                
+                if (distance < 40) { // Raio de colisão
+                    handleObstacleCollision();
+                }
+            });
+        }
+        
+        function handleObstacleCollision() {
+            if (!gameActive || goalReached) return;
+            
+            lives--;
+            livesElement.textContent = lives;
+            
+            // Efeito visual
+            noivoElement.style.filter = 'drop-shadow(0 0 12px #f44336)';
+            setTimeout(() => {
+                if (gameActive) noivoElement.style.filter = 'drop-shadow(0 0 8px rgba(56, 142, 60, 0.3))';
+            }, 300);
+            
+            if (lives <= 0) {
+                endGame(false);
+            }
+        }
+        
+        function activateNoiva() {
+            goalReached = true;
+            
+            // Mostrar a noiva
+            noivaElement.style.display = 'block';
+            noivaElement.style.opacity = '1';
+            noivaElement.classList.add('appear');
+            noivaElement.classList.add('pulse');
+            
+            // Remover o indicador de objetivo
+            const indicator = document.getElementById('goalIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+            
+            // Mostrar mensagem de celebração
+            const message = document.createElement('div');
+            message.textContent = 'A Noiva chegou!';
+            message.style.position = 'absolute';
+            message.style.left = `${noiva.x}px`;
+            message.style.top = `${noiva.y - 40}px`;
+            message.style.backgroundColor = '#c8e6c9';
+            message.style.color = '#2e7d32';
+            message.style.padding = '5px 10px';
+            message.style.borderRadius = '10px';
+            message.style.fontWeight = 'bold';
+            message.style.zIndex = '20';
+            message.id = 'noivaMessage';
+            gameBoard.appendChild(message);
+            
+            // Terminar o jogo com vitória após um breve delay
+            setTimeout(() => {
+                endGame(true);
+            }, 1500);
+        }
+        
+        function moveNoivo(direction) {
+            if (!gameActive || goalReached) return;
+            
+            const step = 15;
+            
+            switch(direction) {
+                case 'up':
+                    if (noivo.y > 0) noivo.y -= step;
+                    break;
+                case 'down':
+                    if (noivo.y < gameBoard.clientHeight - noivo.height) noivo.y += step;
+                    break;
+                case 'left':
+                    if (noivo.x > 0) noivo.x -= step;
+                    break;
+                case 'right':
+                    if (noivo.x < gameBoard.clientWidth - noivo.width) noivo.x += step;
+                    break;
+            }
+            
+            // Atualizar posição visual
+            noivoElement.style.left = `${noivo.x}px`;
+            noivoElement.style.top = `${noivo.y}px`;
+            
+            // Verificar se coletou algum item
+            checkItemCollection();
+        }
+        
+        function checkItemCollection() {
+            // Verificar cada item
+            items.forEach((item, index) => {
+                if (!item.parentElement) return; // Item já foi coletado
+                
+                const itemX = parseFloat(item.style.left);
+                const itemY = parseFloat(item.style.top);
+                
+                // Verificar colisão (raio de coleta)
+                const distance = Math.sqrt(
+                    Math.pow(noivo.x + noivo.width/2 - (itemX + 20), 2) +
+                    Math.pow(noivo.y + noivo.height/2 - (itemY + 20), 2)
+                );
+                
+                if (distance < 35) {
+                    // Coletar item
+                    collectItem(item, index);
+                }
+            });
+        }
+        
+        function collectItem(item, index) {
+            // Adicionar pontos
+            const points = parseInt(item.dataset.points);
+            score += points;
+            scoreElement.textContent = score;
+            
+            // Atualizar indicador de objetivo
+            updateGoalIndicator();
+            
+            // Verificar se dá vida extra
+            if (item.dataset.givesLife === 'true' && lives < 5) {
+                lives++;
+                livesElement.textContent = lives;
+            }
+            
+            // Efeito visual de coleta
+            item.classList.add('collect-animation');
+            
+            // Remover item após animação
+            setTimeout(() => {
+                if (item.parentElement) {
+                    item.parentElement.removeChild(item);
+                }
+            }, 500);
+            
+            // Remover do array
+            items.splice(index, 1);
+            
+            // Efeito de pontuação
+            showPointsEffect(points, parseFloat(item.style.left), parseFloat(item.style.top));
+            
+            // Verificar se atingiu 100 pontos
+            if (score >= 100 && !goalReached) {
+                activateNoiva();
+            }
+        }
+        
+        function showPointsEffect(points, x, y) {
+            const pointsElement = document.createElement('div');
+            pointsElement.textContent = `+${points}`;
+            pointsElement.style.position = 'absolute';
+            pointsElement.style.left = `${x}px`;
+            pointsElement.style.top = `${y}px`;
+            pointsElement.style.color = points >= 20 ? '#81c784' : (points >= 10 ? '#388e3c' : '#f44336');
+            pointsElement.style.fontWeight = 'bold';
+            pointsElement.style.fontSize = '24px';
+            pointsElement.style.zIndex = '15';
+            pointsElement.style.textShadow = '1px 1px 2px rgba(0,0,0,0.5)';
+            gameBoard.appendChild(pointsElement);
+            
+            // Animar
+            let opacity = 1;
+            const fadeInterval = setInterval(() => {
+                opacity -= 0.05;
+                pointsElement.style.opacity = opacity;
+                pointsElement.style.top = `${parseFloat(pointsElement.style.top) - 2}px`;
+                
+                if (opacity <= 0) {
+                    clearInterval(fadeInterval);
+                    if (pointsElement.parentElement) {
+                        pointsElement.parentElement.removeChild(pointsElement);
+                    }
+                }
+            }, 50);
+        }
+        
+        function endGame(isWin) {
+            gameActive = false;
+            clearInterval(gameInterval);
+            clearInterval(timerInterval);
+            
+            if (isWin) {
+                finalScoreElement.textContent = score;
+                winScreen.style.display = 'block';
+            } else {
+                loseScoreElement.textContent = score;
+                loseScreen.style.display = 'block';
+            }
+        }
+        
+        // Event Listeners para botões de controle
+        upBtn.addEventListener('click', () => moveNoivo('up'));
+        downBtn.addEventListener('click', () => moveNoivo('down'));
+        leftBtn.addEventListener('click', () => moveNoivo('left'));
+        rightBtn.addEventListener('click', () => moveNoivo('right'));
+        
+        // Botão de ação para coletar itens próximos
+        actionBtn.addEventListener('click', () => {
+            if (!gameActive || goalReached) return;
+            
+            // Verificar itens próximos (em um raio maior)
+            items.forEach((item, index) => {
+                if (!item.parentElement) return;
+                
+                const itemX = parseFloat(item.style.left);
+                const itemY = parseFloat(item.style.top);
+                
+                // Raio maior para ação
+                const distance = Math.sqrt(
+                    Math.pow(noivo.x + noivo.width/2 - (itemX + 20), 2) +
+                    Math.pow(noivo.y + noivo.height/2 - (itemY + 20), 2)
+                );
+                
+                if (distance < 60) {
+                    collectItem(item, index);
+                }
+            });
+        });
+        
+        // Controles de teclado
+        document.addEventListener('keydown', (e) => {
+            if (!gameActive || goalReached) return;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    moveNoivo('up');
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    moveNoivo('down');
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    moveNoivo('left');
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    moveNoivo('right');
+                    break;
+                case ' ':
+                    // Barra de espaço para ação
+                    actionBtn.click();
+                    break;
+            }
+        });
+        
+        // Botões de tela
+        startBtn.addEventListener('click', initGame);
+        restartBtn.addEventListener('click', initGame);
+        tryAgainBtn.addEventListener('click', initGame);
+        
+        // Gerar QR Code
+        function generateQRCode() {
+            // Obter a URL atual para compartilhamento
+            const currentUrl = window.location.href;
+            
+            // Gerar QR Code
+            QRCode.toCanvas(document.getElementById('qrcode'), currentUrl, {
+                width: 150,
+                height: 150,
+                margin: 1,
+                color: {
+                    dark: '#2e7d32',
+                    light: '#ffffff'
+                }
+            }, function(error) {
+                if (error) console.error(error);
+            });
+        }
+        
+        // Inicializar
+        window.addEventListener('load', () => {
+            startScreen.style.display = 'block';
+            generateQRCode();
+        });
+    </script>
+</body>
+</html>
